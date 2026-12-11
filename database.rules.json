@@ -1,0 +1,48 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "roles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "settings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'"
+    },
+    "guests": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child(auth.uid).val() === 'staff')",
+      ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'"
+    },
+    "guestLookup": {
+      ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'admin'",
+      "$id": {
+        ".read": "auth != null"
+      }
+    },
+    "checkins": {
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child(auth.uid).val() === 'staff')",
+      "$id": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('guests').child($id).exists() && newData.exists() && ((data.child('checkedIn').val() !== true && newData.child('checkedIn').val() === true && ((auth != null && auth.token.firebase.sign_in_provider === 'anonymous' && root.child('settings/open').val() === true && newData.child('source').val() === 'self') || (auth != null && (root.child('roles').child(auth.uid).val() === 'admin' || root.child('roles').child(auth.uid).val() === 'staff') && newData.child('source').val() === root.child('roles').child(auth.uid).val()))) || (auth != null && root.child('roles').child(auth.uid).val() === 'admin' && data.child('checkedIn').val() === true && newData.child('checkedIn').val() === false && newData.child('source').val() === 'cancel'))",
+        ".validate": "newData.hasChildren(['checkedIn','at','by','source']) && newData.child('by').val() === auth.uid && newData.child('at').val() === now",
+        "checkedIn": {
+          ".validate": "newData.isBoolean()"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "by": {
+          ".validate": "newData.isString()"
+        },
+        "source": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
